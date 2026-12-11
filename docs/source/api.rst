@@ -664,7 +664,6 @@ Functions for generating Plotly report metric figures.
    reports.figures.plotly_figures.construct_timeseries_dataframe
    reports.figures.plotly_figures.bar
    reports.figures.plotly_figures.bar_subdivisions
-   reports.figures.plotly_figures.output_svg
    reports.figures.plotly_figures.raw_report_plots
    reports.figures.plotly_figures.timeseries_plots
    reports.figures.plotly_figures.timeseries
@@ -682,7 +681,6 @@ Functions for generating Bokeh plots.
    reports.figures.bokeh_figures.scatter
    reports.figures.bokeh_figures.bar
    reports.figures.bokeh_figures.bar_subdivisions
-   reports.figures.bokeh_figures.output_svg
    reports.figures.bokeh_figures.raw_report_plots
    reports.figures.bokeh_figures.timeseries_plots
 

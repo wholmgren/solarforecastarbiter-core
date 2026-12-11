@@ -1805,7 +1805,9 @@ class PlotlyReportFigure(ReportFigure):
     figure_type: str
         The type of plot, e.g. bar or scatter.
     pdf: str
-        A static PDF copy of the plot, for including in PDF reports.
+        A static PDF copy of the plot, for including in PDF reports, as
+        ASCII-85 encoded bytes. Empty when no static copy was made, as in
+        reports made since static figure export was removed.
     svg: str
         DEPRECATED for pdf. A static svg copy of the plot.
     category: str
@@ -1837,6 +1839,7 @@ class BokehReportFigure(ReportFigure):
         An html div element to be target of Bokeh javascript.
     svg: str
         A static svg copy of the plot, for including in the pdf version.
+        Empty when no static copy was made.
     figure_type: str
         The type of plot, e.g. bar or scatter.
     category: str

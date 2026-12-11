@@ -1,4 +1,3 @@
-import base64
 import json
 
 import pytest
@@ -192,29 +191,9 @@ def test_raw_report_plots(no_stats_report):
     metrics = no_stats_report.raw_report.metrics
     plots = figures.raw_report_plots(no_stats_report, metrics)
     assert plots is not None
-
-
-def test_output_svg_with_plotly_figure(mocker):
-    logger = mocker.patch(
-        'solarforecastarbiter.reports.figures.plotly_figures.logger')
-    values = list(range(5))
-    fig = graph_objects.Figure(data=graph_objects.Scatter(x=values, y=values))
-    svg = figures.output_svg(fig)
-    assert svg.startswith('<svg')
-    assert svg.endswith('</svg>')
-    assert not logger.error.called
-
-
-def test_output_pdf_with_plotly_figure(mocker):
-    logger = mocker.patch(
-        'solarforecastarbiter.reports.figures.plotly_figures.logger')
-    values = list(range(5))
-    fig = graph_objects.Figure(data=graph_objects.Scatter(x=values, y=values))
-    pdf = figures.output_pdf(fig)
-    pdf_bytes = base64.a85decode(pdf)
-    assert pdf_bytes.startswith(b'%PDF-')
-    assert pdf_bytes.rstrip(b'\n').endswith(b'%%EOF')
-    assert not logger.error.called
+    assert len(plots.figures) > 0
+    # no static copies are made
+    assert all(fig.pdf == '' for fig in plots.figures)
 
 
 @pytest.fixture()
@@ -255,6 +234,29 @@ def test_bar_subdivisions(metric_dataframe):
     assert isinstance(out, dict)
     assert len(out) == 1
     assert all([isinstance(v, graph_objects.Figure) for v in out.values()])
+
+
+@pytest.mark.parametrize('category,index', [
+    ('hour', ['10', '9']),
+    ('year', ['2019', '2020']),
+])
+def test_bar_subdivisions_numeric_x(category, index):
+    df = pd.DataFrame({
+        'name': ['First', 'First'],
+        'abbrev': ['1st', '1st'],
+        'category': [category, category],
+        'metric': ['mae', 'mae'],
+        'value': [1.0, 2.0],
+        'index': index,
+    })
+    out = figures.bar_subdivisions(df, category, 'mae')
+    x = out['First'].data[0].x
+    assert list(x) == [int(i) for i in index]
+
+
+def test_bar_hover_text_only(metric_dataframe):
+    fig = figures.bar(metric_dataframe, 'mae')
+    assert all(trace.textposition == 'none' for trace in fig.data)
 
 
 def test_bar_subdivisions_no_cat(metric_dataframe):

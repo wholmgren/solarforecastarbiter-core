@@ -2,6 +2,7 @@
 Inserts metadata and figures into the report template.
 """
 import base64
+from importlib.resources import files
 import json
 import logging
 from pathlib import Path
@@ -14,6 +15,7 @@ from bokeh import __version__ as bokeh_version
 from jinja2 import Environment, PackageLoader, select_autoescape, ChoiceLoader
 from jinja2.runtime import Undefined
 from plotly import __version__ as plotly_version
+from plotly.offline import get_plotlyjs_version
 
 
 from solarforecastarbiter import datamodel
@@ -205,6 +207,10 @@ def _get_render_kwargs(report, dash_url, with_timeseries):
 
     plot_plotly = getattr(report_plots, 'plotly_version', None)
     kwargs['plotly_version'] = plot_plotly if plot_plotly else plotly_version
+    # load the plotly.js that matches the installed plotly, which also
+    # renders the timeseries plots made when the report is rendered
+    kwargs['plotlyjs_url'] = (
+        f'https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js')
 
     try:
         kwargs['summary_stats'] = build_summary_stats_json(report)
@@ -415,6 +421,9 @@ def render_pdf(report, dash_url, max_runs=5):
 
     Notes
     -----
+    Reports no longer store static copies of their figures, so figures
+    without one appear as a placeholder.
+
     This code was inspired by the latex package available at
     https://github.com/mbr/latex/ under the following license:
 
@@ -486,6 +495,11 @@ def _prepare_latex_support_files(tmpdir, env, kwargs):
     return logfile, auxfile
 
 
+def _placeholder_pdf():
+    return (files('solarforecastarbiter.reports.figures')
+            / 'fail.pdf').read_bytes()
+
+
 def _save_figures_to_pdf(tmpdir, report):
     figdir = tmpdir / 'figs'
     figdir.mkdir()
@@ -498,7 +512,10 @@ def _save_figures_to_pdf(tmpdir, report):
         name += '.pdf'
         # handle characters that will cause problems for tex
         figpath = figdir / name
-        figpath.write_bytes(base64.a85decode(fig.pdf))
+        if fig.pdf:
+            figpath.write_bytes(base64.a85decode(fig.pdf))
+        else:
+            figpath.write_bytes(_placeholder_pdf())
 
 
 def _compile_files_into_pdf(tmpdir, logfile, auxfile, max_runs):
