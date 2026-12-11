@@ -2,7 +2,13 @@
 <script>window.addEventListener('load', function () {
     for(var key in metric_plots){
         if(metric_plots.hasOwnProperty(key)){
-            Plotly.newPlot(key, metric_plots[key]);
+            const spec = metric_plots[key];
+            // Plotly's default template sets autotypenumbers='strict', which
+            // plotly.js 1.x ignored. Stored reports send hours and years as
+            // strings, so convert them as plotly.js 1.x did.
+            spec.layout = Object.assign(
+                {}, spec.layout, {autotypenumbers: 'convert types'});
+            Plotly.newPlot(key, spec);
         }
     }
     }, false);

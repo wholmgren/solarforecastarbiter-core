@@ -9,15 +9,11 @@ plots for the `plots` attribute of the RawReport object. See
 generation.
 """
 import calendar
-from contextlib import contextmanager
 import datetime as dt
 from itertools import cycle
-import logging
-import warnings
 
 
 from bokeh.embed import components
-from bokeh.io.export import get_svgs
 from bokeh.layouts import gridplot
 from bokeh.models import (ColumnDataSource, HoverTool, Legend,
                           DatetimeTickFormatter, CategoricalTickFormatter,
@@ -35,7 +31,6 @@ from solarforecastarbiter import datamodel
 from solarforecastarbiter.plotting.utils import line_or_step
 
 
-logger = logging.getLogger(__name__)
 PALETTE = (
     palettes.d3['Category20'][20][::2] + palettes.d3['Category20'][20][1::2])
 _num_obs_colors = 3
@@ -631,53 +626,6 @@ def rank_histogram():
     raise NotImplementedError
 
 
-@contextmanager
-def _make_webdriver():
-    """Necessary until Bokeh 2.0 when using chrome/firefox drivers will be
-    preferred and to avoid zombie phantomjs processes for now"""
-    from selenium import webdriver
-    with warnings.catch_warnings():
-        warnings.simplefilter('ignore')
-        try:
-            driver = webdriver.PhantomJS()
-        except Exception:
-            yield None
-        else:
-            yield driver
-            driver.quit()
-
-
-def output_svg(fig, driver=None):
-    """
-    Generates an SVG from the Bokeh figure. Errors in the
-    process are logged and an SVG with error text is returned.
-
-    Parameters
-    ----------
-    fig : bokeh.plotting.figure
-    driver : selenium.webdriver.remote.webdriver.WebDriver, default None
-        Web driver to use to render SVG figures. With bokeh<2.0 this
-        defaults to trying to use phantomjs.
-
-    Returns
-    -------
-    svg : str
-    """
-    fig.output_backend = 'svg'
-    try:
-        svg = get_svgs(fig, driver=driver)[0]
-    except Exception:
-        logger.error('Could not generate SVG for figure %s',
-                     getattr(fig, 'name', 'unnamed'))
-        svg = (
-            '<svg width="100%" height="100%">'
-            '<text x="50" y="50" class="alert alert-error">'
-            'Unable to generate SVG plot.'
-            '</text>'
-            '</svg>')
-    return svg
-
-
 def raw_report_plots(report, metrics):
     """Create a RawReportPlots object from the metrics of a report.
 
@@ -706,14 +654,11 @@ def raw_report_plots(report, metrics):
     script, divs = components(figure_dict)
     mplots = []
 
-    with _make_webdriver() as driver:
-        for k, v in divs.items():
-            cat, met, name = k.split('::', 2)
-            fig = figure_dict[k]
-            svg = output_svg(fig, driver=driver)
-            mplots.append(datamodel.BokehReportFigure(
-                name=name, category=cat, metric=met, div=v, svg=svg,
-                figure_type='bar'))
+    for k, v in divs.items():
+        cat, met, name = k.split('::', 2)
+        mplots.append(datamodel.BokehReportFigure(
+            name=name, category=cat, metric=met, div=v, svg='',
+            figure_type='bar'))
 
     out = datamodel.RawReportPlots(bokeh_version=bokeh_version, script=script,
                                    figures=tuple(mplots))

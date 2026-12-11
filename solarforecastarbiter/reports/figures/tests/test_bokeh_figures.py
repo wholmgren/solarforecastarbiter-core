@@ -1,7 +1,3 @@
-import os
-import platform
-import shutil
-
 import pytest
 
 pytest.importorskip("bokeh", reason="requires [plotting] packages")  # noqa:E402,E501
@@ -315,87 +311,13 @@ def test_timeseries_plots(report_with_raw):
     assert div is not None
 
 
-@pytest.fixture()
-def no_stray_phantomjs():  # pragma: no cover
-    def get_phantom_pid():
-        pjs = set()
-        for pid in os.listdir('/proc'):
-            if pid.isdigit():
-                try:
-                    with open(f'/proc/{pid}/cmdline') as f:
-                        cmd = f.read()
-                except OSError:
-                    continue
-                else:
-                    if 'phantomjs' in cmd:
-                        pjs.add(pid)
-        return pjs
-
-    if platform.system() != 'Linux':
-        yield
-        return
-    before = get_phantom_pid()
-    yield
-    after = get_phantom_pid()
-    assert before == after
-
-
-def test_raw_report_plots(report_with_raw, no_stray_phantomjs):
+def test_raw_report_plots(report_with_raw):
     metrics = report_with_raw.raw_report.metrics
     plots = figures.raw_report_plots(report_with_raw, metrics)
     assert plots is not None
-
-
-def test_output_svg(mocker, no_stray_phantomjs):
-    pytest.importorskip('selenium')
-    if shutil.which('phantomjs') is None:  # pragma: no cover
-        pytest.skip('PhantomJS must be on PATH to make SVGs')
-    logger = mocker.patch(
-        'solarforecastarbiter.reports.figures.bokeh_figures.logger')
-    from bokeh.plotting import figure
-    fig = figure(title='line', name='line_plot')
-    fig.line([0, 1], [0, 1])
-    with figures._make_webdriver() as driver:
-        svg = figures.output_svg(fig, driver=driver)
-    assert svg.startswith('<svg')
-    assert svg.endswith('</svg>')
-    assert not logger.error.called
-
-
-def test_output_svg_no_phantom(mocker):
-    pytest.importorskip('selenium')
-    mocker.patch('selenium.webdriver.PhantomJS',
-                 side_effect=RuntimeError)
-    # without PhantomJS, bokeh falls back to a Chrome or Firefox driver if
-    # one is installed, as on GitHub's runners
-    mocker.patch('bokeh.io.webdriver.webdriver_control.get',
-                 side_effect=RuntimeError)
-    logger = mocker.patch(
-        'solarforecastarbiter.reports.figures.bokeh_figures.logger')
-    from bokeh.plotting import figure
-    fig = figure(title='line', name='line_plot')
-    fig.line([0, 1], [0, 1])
-    with figures._make_webdriver() as driver:
-        svg = figures.output_svg(fig, driver)
-    assert svg.startswith('<svg')
-    assert 'Unable' in svg
-    assert svg.endswith('</svg>')
-    assert logger.error.called
-
-
-def test_output_svg_bokeh_err(mocker):
-    mocker.patch('solarforecastarbiter.reports.figures.bokeh_figures.get_svgs',
-                 side_effect=RuntimeError)
-    logger = mocker.patch(
-        'solarforecastarbiter.reports.figures.bokeh_figures.logger')
-    from bokeh.plotting import figure
-    fig = figure(title='line', name='line_plot')
-    fig.line([0, 1], [0, 1])
-    with figures._make_webdriver() as driver:
-        svg = figures.output_svg(fig, driver)
-    assert svg.startswith('<svg')
-    assert svg.endswith('</svg>')
-    assert logger.error.called
+    assert len(plots.figures) > 0
+    # no static copies are made
+    assert all(fig.svg == '' for fig in plots.figures)
 
 
 @pytest.fixture()

@@ -269,11 +269,6 @@ def test_report_roundtrip(cli_token, mocker, various_report_objects_data,
     # mock all endpoints
     base_url = 'http://baseurl'
     requests_mock.register_uri(['POST', 'GET'], re.compile(base_url + '/.*'))
-    # faster to not make real pdf
-    from solarforecastarbiter.reports.figures.plotly_figures import fail_pdf
-    mocker.patch(
-        'solarforecastarbiter.reports.figures.plotly_figures.output_pdf',
-        return_value=fail_pdf)
     mocker.patch('solarforecastarbiter.cli.APISession.process_report_dict',
                  return_value=report_objects[0].replace(status='complete'))
     mocker.patch('solarforecastarbiter.reports.main.get_data_for_report',

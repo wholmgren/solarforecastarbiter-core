@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import shutil
@@ -12,6 +13,7 @@ jinja2 = pytest.importorskip("jinja2", reason="requires [all] packages")  # noqa
 
 from bokeh import __version__ as bokeh_version  # noqa: E402
 from plotly import __version__ as plotly_version  # noqa: E402
+from plotly.offline import get_plotlyjs_version  # noqa: E402
 
 from solarforecastarbiter import datamodel  # noqa: E402
 from solarforecastarbiter.reports import template  # noqa: E402
@@ -98,6 +100,8 @@ def expected_kwargs(dash_url):
         kwargs['dash_url'] = dash_url
         kwargs['bokeh_version'] = bokeh_version
         kwargs['plotly_version'] = plotly_version
+        kwargs['plotlyjs_url'] = (
+            f'https://cdn.plot.ly/plotly-{get_plotlyjs_version()}.min.js')
         if with_series:
             kwargs['timeseries_spec'] = '{}'
             kwargs['scatter_spec'] = '{}'
@@ -238,6 +242,9 @@ def test_render_html_full_html(various_report_with_raw, dash_url, with_series,
     rendered = template.render_html(
         various_report_with_raw[0], dash_url, with_series, False)
     assert rendered[:46] == '<!doctype html>\n<html lang="en" class="h-100">'
+    # plotly.js matches the installed plotly
+    assert (f'<script src="https://cdn.plot.ly/plotly-{get_plotlyjs_version()}'
+            '.min.js"></script>') in rendered
     # Ensure outage information is hidden for reports without outages
     # https://github.com/SolarArbiter/solarforecastarbiter-core/pull/752
     assert '<h4 id="outages">Outages</h4>' not in rendered
@@ -414,6 +421,25 @@ def test_render_pdf_process_error(report_with_raw, dash_url, mocker):
                      cmd='', returncode=1))
     with pytest.raises(subprocess.CalledProcessError):
         template.render_pdf(report_with_raw, dash_url)
+
+
+def test_save_figures_to_pdf(report_with_raw, tmp_path):
+    fig = report_with_raw.raw_report.plots.figures[0]
+    stored = b'%PDF-1.4 stored figure'
+    figures = (
+        fig.replace(name='stored', pdf=base64.a85encode(stored).decode()),
+        fig.replace(name='none', pdf=''),
+    )
+    report = report_with_raw.replace(
+        raw_report=report_with_raw.raw_report.replace(
+            plots=report_with_raw.raw_report.plots.replace(figures=figures)))
+    template._save_figures_to_pdf(tmp_path, report)
+    written = {path.stem.rsplit('+', 1)[-1]: path.read_bytes()
+               for path in (tmp_path / 'figs').iterdir()}
+    assert written['stored'] == stored
+    # figures without a stored PDF get a placeholder
+    assert written['none'] == template._placeholder_pdf()
+    assert written['none'].startswith(b'%PDF-')
 
 
 @pytest.mark.parametrize('text,exp', [

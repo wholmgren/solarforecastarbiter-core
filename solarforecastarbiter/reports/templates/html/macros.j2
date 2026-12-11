@@ -437,13 +437,34 @@ forecasts/single/{{ forecast.forecast_id }}
         return constant_value;
     }
 
+    function decode_plotly_array(arr) {
+      // plotly 6 and later send numeric arrays as base64 typed arrays,
+      // which plotly.js leaves undecoded in the figure's data
+      if (arr == null || typeof arr.bdata !== 'string') { return arr; }
+      const types = {
+        i1: Int8Array, u1: Uint8Array, u1c: Uint8ClampedArray,
+        i2: Int16Array, u2: Uint16Array, i4: Int32Array, u4: Uint32Array,
+        f4: Float32Array, f8: Float64Array
+      };
+      const bytes = Uint8Array.from(atob(arr.bdata), c => c.charCodeAt(0));
+      return Array.from(new types[arr.dtype](bytes.buffer));
+    }
+
+    function format_csv_value(val) {
+      if (val == null || Number.isNaN(val)) {
+        return 'nan';
+      }
+      return val.toString();
+    }
+
     function extract_distribution_data(data, distribution_name) {
         // Collect all of the constant values in a single csv
         const dist_values = data.filter(column => column.name == distribution_name && !column.showlegend);
         const dist_percentages = dist_values.map(
           series => strip_constant_value_from_hovertext(series.hovertemplate)
         );
-        const index = dist_values[0].x;
+        const index = decode_plotly_array(dist_values[0].x);
+        const dist_ys = dist_values.map(series => decode_plotly_array(series.y));
         let lines = [];
         // push header
         lines.push("timestamp,"+ dist_percentages.join(','));
@@ -453,13 +474,7 @@ forecasts/single/{{ forecast.forecast_id }}
             let row = [];
             row.push(index[j])
             for (let i = 0; i < dist_percentages.length; i++) {
-              let val = dist_values[i].y[j];
-              if(val == null){
-                val = 'nan';
-              }else{
-                val = val.toString()
-              }
-              row.push(val)
+              row.push(format_csv_value(dist_ys[i][j]))
             }
             lines.push(row.join(','))
         }
@@ -470,8 +485,8 @@ forecasts/single/{{ forecast.forecast_id }}
       if (typeof plot === 'undefined') { return ''}
       const data = plot.data;
       const colnames = data.map(d => d.name.replace(/\<br\>/g, ' '));
-      const indexes = data.map(d => d.x);
-      const values = data.map(d => d.y);
+      const indexes = data.map(d => decode_plotly_array(d.x));
+      const values = data.map(d => decode_plotly_array(d.y));
       const csvs = {};
 
       function get_column_lines(column_index) {
@@ -482,13 +497,7 @@ forecasts/single/{{ forecast.forecast_id }}
         for (let j = 0; j < nrows; j++) {
           let row = [];
           row.push(indexes[column_index][j])
-          let val = values[column_index][j];
-          if(val == null){
-            val = 'nan';
-          }else{
-            val = val.toString()
-          }
-          row.push(val)
+          row.push(format_csv_value(values[column_index][j]))
           
           lines.push(row.join(','))
         }
