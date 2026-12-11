@@ -41,7 +41,8 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 fetch = ["aiohttp>=3.8.4", "loky>=3.3"]
-log = ["sentry-sdk>=1.14"]
+# sentry-sdk 3 removed the send_default_pii option that cli.py passes
+log = ["sentry-sdk>=1.14, <3"]
 plotting = [
     "bokeh>=3.4",
     "jinja2>=3.1",
