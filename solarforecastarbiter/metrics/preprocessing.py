@@ -179,6 +179,11 @@ def _validate_event_dtype(ser):
         return ser.astype(bool)
     elif ser.dtype == float and np.all(np.isin(ser.unique(), [0.0, 1.0])):
         return ser.astype(bool)
+    elif ser.dtype == object and np.all(np.isin(ser.unique(), [0, 1])):
+        # Filling missing values in boolean data makes object data, such as
+        # booleans mixed with the zeros apply_fill puts before the first
+        # value. pandas 3 no longer converts it back to boolean.
+        return ser.astype(bool)
     else:
         raise TypeError("Invalid data type for event time-series; unable to "
                         "convert {} to boolean.".format(ser.dtype))
