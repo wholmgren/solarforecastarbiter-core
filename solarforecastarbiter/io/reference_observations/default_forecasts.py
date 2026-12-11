@@ -32,7 +32,7 @@ TEMPLATE_DETERMINISTIC_NWP_FORECASTS = [
     Forecast(
         name='Day Ahead GFS',
         issue_time_of_day=dt.time(0),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
         run_length=pd.Timedelta('24h'),
         interval_label='ending',
@@ -95,7 +95,7 @@ TEMPLATE_PROBABILISTIC_NWP_FORECASTS = [
     ProbabilisticForecast(
         name='Day Ahead GEFS',
         issue_time_of_day=dt.time(0),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
         run_length=pd.Timedelta('24h'),
         interval_label='ending',
@@ -116,7 +116,7 @@ TEMPLATE_PROBABILISTIC_PERSISTENCE_FORECASTS = [
     ProbabilisticForecast(
         name='Day Ahead Prob Persistence',
         issue_time_of_day=dt.time(0),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
         run_length=pd.Timedelta('24h'),
         interval_label='ending',
@@ -135,9 +135,9 @@ TEMPLATE_DETERMINISTIC_PERSISTENCE_FORECASTS = [
     Forecast(
         name='Day Ahead Persistence',
         issue_time_of_day=dt.time(0),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='ending',
         interval_value_type='interval_mean',
         variable='ghi',
@@ -201,9 +201,9 @@ TEMPLATE_NETLOAD_PERSISTENCE_FORECASTS = [
     Forecast(
         name='Day of Week Persistence',
         issue_time_of_day=dt.time(0),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='ending',
         interval_value_type='interval_mean',
         variable='net_load',

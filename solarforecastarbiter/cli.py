@@ -25,7 +25,7 @@ CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'])
 logger = logging.getLogger(__name__)
 logging.basicConfig(format='%(asctime)s %(levelname)s %(message)s',
                     level=logging.WARNING)
-midnight = pd.Timestamp.utcnow().floor('1d')
+midnight = pd.Timestamp.now('UTC').floor('1D')
 
 
 try:
@@ -308,7 +308,7 @@ def ref_nwp():
 run_time = click.option('--run-time', type=UTCTIMESTAMP,
                         help='Run time for the forecasts',
                         show_default='now',
-                        default=pd.Timestamp.utcnow())
+                        default=pd.Timestamp.now('UTC'))
 itbuffer = click.option('--issue-time-buffer', type=str,
                         help=('Max time-delta between the run time and next '
                               'initialization time'),
@@ -376,7 +376,7 @@ prob_option = click.option('--probabilistic/--not-probabilistic', is_flag=True,
 @click.option('--max-run-time', type=UTCTIMESTAMP,
               help='Make forecasts up to this time',
               show_default='now',
-              default=pd.Timestamp.utcnow())
+              default=pd.Timestamp.now('UTC'))
 @prob_option
 def refpers_latest(verbose, user, password, base_url, max_run_time,
                    probabilistic):

@@ -91,7 +91,7 @@ def test_persistence_interval(site_metadata, obs_interval_label,
         # e.g. timestamp 12:00:00 should be equal to 11
         data = data.shift(1).fillna(0)
     data_start = pd.Timestamp('20190404 0000', tz=tz)
-    data_end = pd.Timestamp(end, tz=tz) - pd.Timedelta('1d')
+    data_end = pd.Timestamp(end, tz=tz) - pd.Timedelta('1D')
     forecast_start = pd.Timestamp('20190405 0000', tz=tz)
     interval_length = pd.Timedelta('60min')
 
@@ -131,7 +131,7 @@ def test_persistence_interval_missing_data(site_metadata):
     data = pd.Series(data_index.hour, index=data_index, dtype=float)
     data = data.shift(1)
     data_start = pd.Timestamp('20190404 0000', tz=tz)
-    data_end = pd.Timestamp(end, tz=tz) - pd.Timedelta('1d')
+    data_end = pd.Timestamp(end, tz=tz) - pd.Timedelta('1D')
     forecast_start = pd.Timestamp('20190405 0000', tz=tz)
     interval_length = pd.Timedelta('60min')
 

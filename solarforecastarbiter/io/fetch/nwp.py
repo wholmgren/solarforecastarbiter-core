@@ -415,7 +415,7 @@ async def files_to_retrieve(session, model, modelpath, init_time):
             # next model run are available and if so, move on to that run
             if (
                     first_file_modified_at is not None and
-                    pd.Timestamp.utcnow() > first_file_modified_at +
+                    pd.Timestamp.now('UTC') > first_file_modified_at +
                     pd.Timedelta(model['avg_max_run_length'])
             ):
                 nextrun_available = await check_next_inittime(
@@ -593,7 +593,7 @@ async def optimize_netcdf(nctmpfile, final_path):
 
 async def sleep_until_inittime(inittime, model):
     # don't bother requesting a file until it might be ready
-    now = pd.Timestamp.utcnow()
+    now = pd.Timestamp.now('UTC')
     likely_ready_time = inittime + pd.Timedelta(
         model['delay_to_first_forecast'])
     if likely_ready_time > now:

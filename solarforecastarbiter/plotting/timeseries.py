@@ -288,7 +288,7 @@ def generate_forecast_figure(forecast, data, limit=None):
 
 
 @to_components
-def generate_observation_figure(observation, data, limit=pd.Timedelta('3d')):
+def generate_observation_figure(observation, data, limit=pd.Timedelta('3D')):
     """
     Creates a bokeh figure from API responses for an observation
 
@@ -460,7 +460,7 @@ def _plot_probabilsitic_distribution_axis_x(fig, forecast, data):
 
 
 def generate_probabilistic_forecast_figure(
-        forecast, data, limit=pd.Timedelta('3d')):
+        forecast, data, limit=pd.Timedelta('3D')):
     """
     Creates a plotly figure spec from api response for a probabilistic forecast
     group.

@@ -195,7 +195,7 @@ def initialize_site_observations(api, site):
     different instruments.
     """
     # Request ~month old data at initialization to ensure we get a response.
-    start = pd.Timestamp.utcnow() - pd.Timedelta('30 days')
+    start = pd.Timestamp.now('UTC') - pd.Timedelta('30 days')
     end = start
     try:
         extra_params = common.decode_extra_parameters(site)

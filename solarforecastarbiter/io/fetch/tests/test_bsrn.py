@@ -28,7 +28,9 @@ DATA_DIR = Path(os.path.dirname(
 def test_read_bsrn(testfile, open_func, mode, expected_index):
     with open_func(DATA_DIR / testfile, mode) as buf:
         data = bsrn.parse_bsrn(buf)
-    assert_index_equal(expected_index, data.index)
+    # the parsed index has no freq
+    assert_index_equal(pd.DatetimeIndex(expected_index, freq=None),
+                       data.index)
     assert 'ghi' in data.columns
     assert 'dni_std' in data.columns
     assert 'dhi_min' in data.columns

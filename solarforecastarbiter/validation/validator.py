@@ -614,7 +614,8 @@ def check_day_night_interval(
     # if not provided, try to interval length for normalization.
     # this will raise if the index has gaps.
     if solar_zenith_interval_length is None:
-        solar_zenith_interval_length = pd.infer_freq(solar_zenith.index)
+        solar_zenith_interval_length = pd.DatetimeIndex(
+            solar_zenith.index, freq='infer').freq
         if solar_zenith_interval_length is None:
             raise ValueError(
                 'solar_zenith.index contains gaps so the freq could not be '
@@ -623,7 +624,8 @@ def check_day_night_interval(
     # If points corresponding to fraction_of_interval is daytime,
     # then the interval is daytime
     count_threshold = int(
-        interval_length * fraction_of_interval / solar_zenith_interval_length
+        interval_length * fraction_of_interval
+        / pd.Timedelta(solar_zenith_interval_length)
     )
     daytime = daytime_sum > count_threshold
     return daytime
@@ -706,7 +708,7 @@ def detect_stale_values(x, window=6, rtol=1e-5, atol=1e-8):
 
     flags = x.rolling(window=window).apply(
         _all_close_to_first, raw=True, kwargs={'rtol': rtol, 'atol': atol}
-        ).fillna(False).astype(bool)
+        ).fillna(0).astype(bool)
     return flags
 
 

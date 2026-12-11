@@ -509,13 +509,13 @@ def test_get_last_site_timestamp_small(mock_api, now, site_obs):
                site_obs[1].observation_id: (0, pd.Timestamp('20190106T0020Z'))}
     mock_api.get_observation_time_range.side_effect = lambda x: retvals[x]
     ret = common.get_last_site_timestamp(mock_api, site_obs, now)
-    assert ret == now - pd.Timedelta('7d')
+    assert ret == now - pd.Timedelta('7D')
 
 
 def test_get_last_site_timestamp_none(mock_api, now, site_obs):
     mock_api.get_observation_time_range.return_value = (0, pd.NaT)
     ret = common.get_last_site_timestamp(mock_api, site_obs, now)
-    assert ret == now - pd.Timedelta('7d')
+    assert ret == now - pd.Timedelta('7D')
 
 
 def test_get_last_site_timestamp_some_nat(mock_api, now, site_obs):
@@ -534,7 +534,7 @@ def test_get_last_site_timestamp_uptodate(mock_api, now, site_obs):
 
 def test_get_last_site_timestamp_empty(mock_api, now):
     ret = common.get_last_site_timestamp(mock_api, [], now)
-    assert ret == now - pd.Timedelta('7d')
+    assert ret == now - pd.Timedelta('7D')
 
 
 @pytest.mark.parametrize('site', site_objects)
@@ -662,7 +662,7 @@ def template_fx(mock_api, mocker):
     template = Forecast(
         name='Test Template',
         issue_time_of_day=dt.time(0),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
         run_length=pd.Timedelta('24h'),
         interval_label='ending',

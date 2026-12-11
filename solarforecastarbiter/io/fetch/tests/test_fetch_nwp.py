@@ -180,7 +180,7 @@ async def test_files_to_retrieve_cut_short(mocker, mock_sleep):
 @pytest.mark.asyncio
 async def test_sleep_until_inittime(mocker):
     m = {'delay_to_first_forecast': '30s'}
-    inittime = pd.Timestamp.utcnow()
+    inittime = pd.Timestamp.now('UTC')
     sleep = mocker.patch('solarforecastarbiter.io.fetch.nwp.asyncio.sleep',
                          new=AsyncMock())
 

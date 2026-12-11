@@ -253,7 +253,7 @@ def get_last_site_timestamp(api, observations, end):
             out = maxt
             updated = True
 
-    weekago = end - pd.Timedelta('7d')
+    weekago = end - pd.Timedelta('7D')
     if not updated or out < weekago:
         out = weekago
     return out
@@ -509,7 +509,7 @@ def create_one_forecast(api, site, template_forecast, variable,
         dt.date(2019, 2, 1), template_forecast.issue_time_of_day,
         ).tz_localize(site.timezone).tz_convert('UTC')
     # make sure this is the first possible issue for the UTC day
-    orig_date = issue_datetime.floor('1d')
+    orig_date = issue_datetime.floor('1D')
     while issue_datetime - template_forecast.run_length >= orig_date:
         issue_datetime -= template_forecast.run_length
     issue_time_of_day = issue_datetime.time()
@@ -640,7 +640,7 @@ def create_persistence_forecasts(api, site, variables, templates):
             logger.info('Creating forecast based on %s and observation %s',
                         template_fx.name, obs.name)
             use_index = (
-                template_fx.run_length < pd.Timedelta('1d') and
+                template_fx.run_length < pd.Timedelta('1D') and
                 obs.variable in ('ghi', 'dni', 'dhi', 'ac_power') and not
                 isinstance(template_fx, ProbabilisticForecast)
             )

@@ -56,8 +56,7 @@ def get_eia_data(series_id, api_key, start, end):
     data = r.json()["series"][0]["data"]
     df = pd.DataFrame(data, columns=["timestamp", "value"])
     df["timestamp"] = pd.to_datetime(df["timestamp"])
-    df.set_index("timestamp", inplace=True)
-    df.sort_index(inplace=True)
+    df = df.set_index("timestamp").sort_index()
 
     # replace invalid values with NaN
     # - "null" if missing

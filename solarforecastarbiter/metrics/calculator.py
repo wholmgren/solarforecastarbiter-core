@@ -596,6 +596,8 @@ def _index_category(category, df):
         index_category = lambda x: 0  # NOQA: E731
     elif category == 'season':
         index_category = _season_from_months(df.index.month)
+    elif category == 'weekday':
+        index_category = df.index.day_of_week
     else:
         index_category = getattr(df.index, category)
     return index_category

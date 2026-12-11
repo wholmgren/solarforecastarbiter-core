@@ -312,7 +312,9 @@ def test_align_ref_less_fx(single_forecast_observation_reffx):
                                   ref_values.index,
                                   check_categorical=False)
     pd.testing.assert_index_equal(obs_values.index,
-                                  THREE_HOURS.tz_convert(tz),
+                                  pd.DatetimeIndex(
+                                      THREE_HOURS.tz_convert(tz),
+                                      freq='60min'),
                                   check_categorical=False)
 
 

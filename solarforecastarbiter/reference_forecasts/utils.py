@@ -42,7 +42,7 @@ def get_issue_times(forecast, start_from):
     if start_time.tzinfo is None:
         start_time = pytz.utc.localize(start_time)
     # work for forecasts over 1d run length
-    dayadj = pd.Timedelta(forecast.run_length).ceil('1d')
+    dayadj = pd.Timedelta(forecast.run_length).ceil('1D')
     # make broad range of times that should cover start_from and next time
     # even after timezone conversion
     earliest_start = pd.Timestamp.combine(
@@ -50,14 +50,14 @@ def get_issue_times(forecast, start_from):
     possible_times = []
     for i in range(3):
         start = earliest_start + i * dayadj
-        end = (start + dayadj).floor('1d')
+        end = (start + dayadj).floor('1D')
         possible_times.extend(list(
             pd.date_range(start=start, end=end, freq=forecast.run_length)))
     possible_times = pd.DatetimeIndex(possible_times).tz_convert(
         start_from.tz).drop_duplicates()
     # then slice the broad range based on start_from day
-    next_day = (start_from + pd.Timedelta('1d')).floor('1d')
-    startloc = possible_times.searchsorted(start_from.floor('1d'))
+    next_day = (start_from + pd.Timedelta('1D')).floor('1D')
+    startloc = possible_times.searchsorted(start_from.floor('1D'))
     endloc = possible_times.searchsorted(next_day) + 1
     # the broad range can end before the first issue time of the next day
     # when start_from is far from UTC. Raise rather than return a list
@@ -165,7 +165,7 @@ def _is_intraday(forecast):
     # intra day persistence and "day ahead" persistence require
     # fairly different parameters.
     # is this a sufficiently robust way to distinguish?
-    return forecast.run_length < pd.Timedelta('1d')
+    return forecast.run_length < pd.Timedelta('1D')
 
 
 def _intraday_start_end(observation, forecast, run_time):
@@ -215,7 +215,7 @@ def _dayahead_start_end(issue_time, forecast):
     # data_end = last forecast time for next issue of run - 1 day
     data_end = issue_time + forecast.lead_time_to_start + forecast.run_length
     # data end should end before, not at issue time, so add the extra ns
-    data_end -= (data_end - issue_time + pd.Timedelta('1ns')).ceil('1d')
+    data_end -= (data_end - issue_time + pd.Timedelta('1ns')).ceil('1D')
     data_start = data_end - forecast.run_length
     return data_start, data_end
 
@@ -236,7 +236,7 @@ def _weekahead_start_end(issue_time, forecast):
     data_end : pd.Timestamp
 
     """
-    data_start = issue_time + forecast.lead_time_to_start - pd.Timedelta('7d')
+    data_start = issue_time + forecast.lead_time_to_start - pd.Timedelta('7D')
     data_end = data_start + forecast.run_length
     return data_start, data_end
 
@@ -296,7 +296,7 @@ def get_data_start_end(observation, forecast, run_time, issue_time):
     data_end : pd.Timestamp
     """
     if isinstance(forecast, ProbabilisticForecast):
-        data_start, data_end = _run_time_delta_start_end(run_time, '30d')
+        data_start, data_end = _run_time_delta_start_end(run_time, '30D')
     elif _is_intraday(forecast):
         data_start, data_end = _intraday_start_end(observation, forecast,
                                                    run_time)

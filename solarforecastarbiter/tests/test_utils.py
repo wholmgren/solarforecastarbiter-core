@@ -328,7 +328,7 @@ def test__make_aggregate_index(length, label, expected):
         1: pd.DataFrame(range(4), index=pd.date_range(
             '20191004T0015-0700', freq='10min', periods=4))}  # end 45
     out = utils._make_aggregate_index(test_data, length, label, 'UTC')
-    pdt.assert_index_equal(out, expected)
+    pdt.assert_index_equal(out, pd.DatetimeIndex(expected, freq=length))
 
 
 @pytest.mark.parametrize('length,label,expected', [
@@ -351,7 +351,7 @@ def test__make_aggregate_index_offset_right(length, label, expected):
             '20191004T0701Z', freq='7min', periods=6))  # end 35
         }
     out = utils._make_aggregate_index(test_data, length, label, 'UTC')
-    pdt.assert_index_equal(out, expected)
+    pdt.assert_index_equal(out, pd.DatetimeIndex(expected, freq=length))
 
 
 @pytest.mark.parametrize('length,label,expected', [
@@ -379,7 +379,7 @@ def test__make_aggregate_index_offset_left(length, label, expected):
             '20191004T0658Z', freq='7min', periods=6))  # end 32
         }
     out = utils._make_aggregate_index(test_data, length, label, 'UTC')
-    pdt.assert_index_equal(out, expected)
+    pdt.assert_index_equal(out, pd.DatetimeIndex(expected, freq=length))
 
 
 def test__make_aggregate_index_tz():
@@ -390,7 +390,7 @@ def test__make_aggregate_index_tz():
             '20190101T1600Z', freq='5min', periods=6))  # end 30
         }
     expected = pd.DatetimeIndex(['20190101T0900'],
-                                tz='America/Denver')
+                                tz='America/Denver', freq=length)
     out = utils._make_aggregate_index(test_data, length, label,
                                       'America/Denver')
     pdt.assert_index_equal(out, expected)

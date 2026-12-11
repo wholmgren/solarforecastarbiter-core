@@ -138,7 +138,7 @@ def parse_bsrn(fbuf):
 
     # Set datetime index
     data.index = (start_date
-                  + pd.to_timedelta(data['day']-1, unit='d')
+                  + pd.to_timedelta(data['day']-1, unit='D')
                   + pd.to_timedelta(data['minute'], unit='min'))
 
     return data
@@ -160,7 +160,7 @@ def read_bsrn_from_nasa_larc(start, end):
     # that does not exist. assumes file is available as soon as month is
     # complete.
     end_of_last_month = (
-        pd.Timestamp.utcnow().normalize() - pd.offsets.MonthBegin()
+        pd.Timestamp.now('UTC').normalize() - pd.offsets.MonthBegin()
         - pd.Timedelta('1s'))
     range_end = min(end, end_of_last_month)
     # use period_range to avoid this funky date_range behavior:
