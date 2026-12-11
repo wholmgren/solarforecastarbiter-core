@@ -101,7 +101,7 @@ def _json_to_dataframe(json_payload):
                           index=pd.DatetimeIndex([], name='timestamp',
                                                  tz='UTC'))
     else:
-        df = pd.DataFrame.from_dict(json_payload['values'])
+        df = pd.DataFrame(json_payload['values'])
         df.index = pd.to_datetime(df['timestamp'], utc=True,
                                   format='ISO8601')
     return df
@@ -359,8 +359,7 @@ def deserialize_timeseries(data):
     data_str = re.search('(?<="data":)\\s*\\[[^\\[\\]]*\\](?=\\s*(,|}))', data)
     if data_str is None:
         raise ValueError('Could not locate data key in data string')
-    df = pd.read_json(StringIO(data_str.group(0)), orient=schema['orient'],
-                      convert_dates=True)
+    df = pd.read_json(StringIO(data_str.group(0)), orient=schema['orient'])
     if objtype_str == 'Series':
         if df.empty:
             return pd.Series([], name=schema['column'], index=pd.DatetimeIndex(

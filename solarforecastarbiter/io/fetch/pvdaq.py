@@ -102,5 +102,4 @@ def get_pvdaq_data(system_id, year, api_key='DEMO_KEY'):
     # concatenate the list of yearly DataFrames
     df = pd.concat(df_list, axis=0, sort=True)
     df['Date-Time'] = pd.to_datetime(df['Date-Time'])
-    df.set_index('Date-Time', inplace=True)
-    return df
+    return df.set_index('Date-Time')

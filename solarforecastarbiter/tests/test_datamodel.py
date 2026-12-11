@@ -385,7 +385,7 @@ def test_to_dict_recurse(single_forecast):
 
 def test_replace(single_forecast):
     run_length = single_forecast.run_length
-    new_fx = single_forecast.replace(run_length=pd.Timedelta('3d'))
+    new_fx = single_forecast.replace(run_length=pd.Timedelta('3D'))
     assert new_fx.run_length != run_length
     assert new_fx != single_forecast
     assert new_fx.name == single_forecast.name
@@ -437,7 +437,7 @@ def test_aggregate_invalid(single_observation, key, val):
     obsd[key] = val
     obs = datamodel.Observation.from_dict(obsd)
     aggobs = datamodel.AggregateObservation(
-        obs, pd.Timestamp.utcnow())
+        obs, pd.Timestamp.now('UTC'))
     with pytest.raises(ValueError):
         datamodel.Aggregate(
             'test', 'testd', 'dni', 'mean', pd.Timedelta('1h'),

@@ -685,7 +685,7 @@ def apply_validation(observation, observation_values):
     if data.empty:
         return data
     if (
-            (data.index[-1] - data.index[0]) >= pd.Timedelta('1d') and
+            (data.index[-1] - data.index[0]) >= pd.Timedelta('1D') and
             (len(data['value'].dropna()) > 10)
     ):
         return apply_daily_validation(observation, data)

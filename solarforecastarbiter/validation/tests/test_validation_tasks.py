@@ -1398,7 +1398,7 @@ def test__group_continuous_week_post(mocker, make_observation):
 
 @pytest.mark.parametrize('vals,func', [
     (pd.DataFrame({'value': 0, 'quality_flag': 4}, index=pd.DatetimeIndex(
-        [pd.Timestamp.utcnow()], name='timestamp')),
+        [pd.Timestamp.now('UTC')], name='timestamp')),
      'apply_immediate_validation'),
     (pd.DataFrame({'value': [0.0] * 5 + [None] * 10, 'quality_flag': 4},
                   index=pd.date_range('now', name='timestamp', freq='2h',

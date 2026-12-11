@@ -582,7 +582,7 @@ def verify_metric_result(result, pair, categories, metrics):
                 fx_values.index.date).groups
         elif cat == 'weekday':
             grps = fx_values.groupby(
-                fx_values.index.weekday).groups
+                fx_values.index.day_of_week).groups
             grps = [calendar.day_abbr[g] for g in grps]
         elif cat == 'total':
             grps = ['0']
@@ -1299,7 +1299,7 @@ def test_calculate_event_metrics(single_event_forecast_observation, categories,
                 fx_values.index.date).groups
         elif cat == 'weekday':
             grps = fx_values.groupby(
-                fx_values.index.weekday).groups
+                fx_values.index.day_of_week).groups
             grps = [calendar.day_abbr[g] for g in grps]
         elif cat == 'total':
             grps = ['0']

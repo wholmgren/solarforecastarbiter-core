@@ -36,6 +36,16 @@ mark_skip_pdflatex = pytest.mark.skipif(
     reason='PDF reports require pdflatex')
 
 
+def pytest_configure(config):
+    # pandas 3 raises Pandas4Warning for APIs that pandas 4 removes. Fail on
+    # any that this package's code uses, but not on those that dependencies
+    # use. pandas 2 doesn't have the class.
+    if hasattr(pd.errors, 'Pandas4Warning'):
+        config.addinivalue_line(
+            'filterwarnings',
+            'error::pandas.errors.Pandas4Warning:solarforecastarbiter')
+
+
 @pytest.fixture()
 def observation_values_text():
     return b"""
@@ -2810,7 +2820,7 @@ def no_stats_report(report_dict, raw_report):
 @pytest.fixture()
 def failed_report(report_dict):
     report_dict['raw_report'] = datamodel.RawReport(
-        generated_at=pd.Timestamp.utcnow(), timezone='UTC',
+        generated_at=pd.Timestamp.now('UTC'), timezone='UTC',
         versions=(), plots=None, metrics=(),
         processed_forecasts_observations=(),
         messages=(datamodel.ReportMessage(message='Report Failed',

@@ -201,7 +201,7 @@ def test_run_persistence_interval_two_day(
     forecast = default_forecast(
         site_metadata,
         issue_time_of_day=dt.time(hour=0),
-        lead_time_to_start=pd.Timedelta('2d'),
+        lead_time_to_start=pd.Timedelta('2D'),
         interval_length=pd.Timedelta('1h'),
         run_length=pd.Timedelta('24h'),
         interval_label='beginning')
@@ -319,7 +319,7 @@ def test_run_persistence_weekahead(session, site_metadata, mocker):
         issue_time_of_day=dt.time(hour=23),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     issue_time = pd.Timestamp('20190111T2300Z')
     mocker.spy(main.persistence, 'persistence_interval')
@@ -347,9 +347,9 @@ def test_run_persistence_weekahead_day_lead(session, site_metadata, mocker):
     forecast = default_forecast(
         site_metadata, variable=variable,
         issue_time_of_day=dt.time(hour=0),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     issue_time = pd.Timestamp('20190112T0000Z')
     mocker.spy(main.persistence, 'persistence_interval')
@@ -380,7 +380,7 @@ def test_run_persistence_weekahead_alttz(session, site_metadata, mocker):
         issue_time_of_day=dt.time(hour=5),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     issue_time = pd.Timestamp('20190111T0500Z')
     mocker.spy(main.persistence, 'persistence_interval')
@@ -413,7 +413,7 @@ def test_run_persistence_weekahead_olderrun(session, site_metadata, mocker):
         issue_time_of_day=dt.time(hour=5),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     issue_time = pd.Timestamp('20190111T0500Z')
     mocker.spy(main.persistence, 'persistence_interval')
@@ -442,7 +442,7 @@ def test_run_persistence_weekahead_not_midnight(
         issue_time_of_day=dt.time(hour=16),  # start at noon
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     issue_time = pd.Timestamp('20190111T1600Z')
     run_time = pd.Timestamp('20190111T1545Z')
@@ -474,7 +474,7 @@ def test_run_persistence_weekahead_early_runtime(
         issue_time_of_day=dt.time(hour=9),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     issue_time = pd.Timestamp('20190111T0900Z')
     # data end = 2019-01-05T10:00

@@ -192,7 +192,7 @@ def test_parse_iso_date_range(range_string, exstart, exend):
 def test_parse_iso_date_range_now():
     start, end = arm.parse_iso_date_range('2019-01-01/now')
     assert start == pd.Timestamp('2019-01-01', tz='utc')
-    expected_end = pd.Timestamp.utcnow()
+    expected_end = pd.Timestamp.now('UTC')
     assert end.month == expected_end.month
     assert end.day == expected_end.day
     assert end.year == expected_end.year

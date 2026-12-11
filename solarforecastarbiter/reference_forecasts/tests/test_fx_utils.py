@@ -66,11 +66,11 @@ def forecast_hr_begin(site_metadata):
       pd.Timestamp('20190102T0000-06:00')]),
     ('05:00', '24h', '1h', pd.Timestamp('20190101T0900'),
      [pd.Timestamp('20190101T0500'), pd.Timestamp('20190102T0500')]),
-    ('05:00', '2d', '1h', pd.Timestamp('20190101T0900'),
+    ('05:00', '2D', '1h', pd.Timestamp('20190101T0900'),
      [pd.Timestamp('20190101T0500'), pd.Timestamp('20190103T0500')]),
     ('05:00', '36h', '1h', pd.Timestamp('20190101T0900'),
      [pd.Timestamp('20190101T0500'), pd.Timestamp('20190102T1700')]),
-    ('12:00', '7d', '1h', pd.Timestamp('20190101T0900-07:00'),
+    ('12:00', '7D', '1h', pd.Timestamp('20190101T0900-07:00'),
      [pd.Timestamp('20190101T0500-07:00'),
       pd.Timestamp('20190108T0500-07:00')]),
     ('07:00', '12h', '1h',
@@ -274,7 +274,7 @@ def test_get_data_start_end_labels_obs_longer_than_1h_day_ahead(site_metadata):
         issue_time_of_day=dt.time(hour=5),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),  # day ahead
+        run_length=pd.Timedelta('1D'),  # day ahead
         interval_label='beginning')
     run_time = pd.Timestamp('20190422T1945Z')
     issue_time = pd.Timestamp('20190423T0500Z')
@@ -294,7 +294,7 @@ def test_get_data_start_end_labels_obs_fx_instant_mismatch(site_metadata):
         issue_time_of_day=dt.time(hour=5),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('1h'),  # interval_length must be equal
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='instant')            # if interval_label also instant
     run_time = pd.Timestamp('20190422T1945Z')
     issue_time = pd.Timestamp('20190422T2000Z')
@@ -320,7 +320,7 @@ def test_get_data_start_end_labels_obs_fx_instant(site_metadata, lead, issue,
         issue_time_of_day=dt.time(hour=it),
         lead_time_to_start=pd.Timedelta(lead),
         interval_length=pd.Timedelta('5min'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='instant')
     issue_time = pd.Timestamp(issue)
     run_time = issue_time - pd.Timedelta('75min')
@@ -339,7 +339,7 @@ def test_get_data_start_end_labels_obs_instant_fx_avg(site_metadata):
         issue_time_of_day=dt.time(hour=23),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('5min'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     run_time = pd.Timestamp('20190422T1945Z')
     issue_time = pd.Timestamp('20190422T2300Z')
@@ -358,7 +358,7 @@ def test_get_data_start_end_labels_obs_instant_fx_avg_ending(site_metadata):
         issue_time_of_day=dt.time(hour=0),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('5min'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='ending')
     run_time = pd.Timestamp('20190422T1945Z')
     issue_time = pd.Timestamp('20190422T2300Z')
@@ -398,7 +398,7 @@ def test_get_data_start_end_labels_obs_avg_fx_instant(site_metadata):
         issue_time_of_day=dt.time(hour=5),
         lead_time_to_start=pd.Timedelta('1h'),
         interval_length=pd.Timedelta('5min'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='instant')
     with pytest.raises(ValueError) as excinfo:
         utils.get_data_start_end(observation, forecast, run_time, issue_time)
@@ -406,15 +406,15 @@ def test_get_data_start_end_labels_obs_avg_fx_instant(site_metadata):
 
 
 @pytest.mark.parametrize('rl,expected_start,expected_end,rt,lt', [
-    ('1d', '20190409T0000Z', '20190410T0000Z', '20190410T2230Z', '1h'),
-    ('1d', '20190409T0000Z', '20190410T0000Z', '20190410T0001Z', '1h'),
-    ('1d', '20190409T0000Z', '20190410T0000Z', '20190410T0001Z', '25h'),
-    ('1d', '20190409T0000Z', '20190410T0000Z', '20190410T0001Z', '49h'),
-    ('1d', '20190408T2300Z', '20190409T2300Z', '20190410T2230Z', '24h'),
+    ('1D', '20190409T0000Z', '20190410T0000Z', '20190410T2230Z', '1h'),
+    ('1D', '20190409T0000Z', '20190410T0000Z', '20190410T0001Z', '1h'),
+    ('1D', '20190409T0000Z', '20190410T0000Z', '20190410T0001Z', '25h'),
+    ('1D', '20190409T0000Z', '20190410T0000Z', '20190410T0001Z', '49h'),
+    ('1D', '20190408T2300Z', '20190409T2300Z', '20190410T2230Z', '24h'),
     # quirky that 23h ahead uses more recent data than 1h ahead, but
     # timestamps are maintained and end is before issue time
-    ('1d', '20190409T2200Z', '20190410T2200Z', '20190410T2230Z', '23h'),
-    ('2d', '20190408T0000Z', '20190410T0000Z', '20190410T2230Z', '1h'),
+    ('1D', '20190409T2200Z', '20190410T2200Z', '20190410T2230Z', '23h'),
+    ('2D', '20190408T0000Z', '20190410T0000Z', '20190410T2230Z', '1h'),
     ('36h', '20190409T0000Z', '20190410T1200Z', '20190410T2300Z', '1h'),
     # run time is too early compared to issue time so data_end > run_time
     # and that's ok.
@@ -446,11 +446,11 @@ def test_get_data_start_end_time_dayahead(site_metadata, rl, rt, lt,
 @pytest.mark.parametrize("variable,expected_start,expected_end,rl", [
     # generate forecast on Wednesday 4/10 that applies to Thursday 4/11 using
     # data from the previous Thursday (4/4)
-    ("net_load", "20190404T0000Z", "20190405T0000Z", "1d"),
-    ("net_load", "20190404T0000Z", "20190407T0000Z", "3d"),
+    ("net_load", "20190404T0000Z", "20190405T0000Z", "1D"),
+    ("net_load", "20190404T0000Z", "20190407T0000Z", "3D"),
     # generate forecast on Wednesday 4/10 that applies to Thursday 4/11 using
     # data from the previous day (Tuesday 4/9)
-    ("ghi", "20190409T0000Z", "20190410T0000Z", "1d"),
+    ("ghi", "20190409T0000Z", "20190410T0000Z", "1D"),
 ])
 def test_get_data_start_end_time_weekahead(site_metadata, variable, rl,
                                            expected_start, expected_end):
@@ -476,13 +476,13 @@ def test_get_data_start_end_time_weekahead(site_metadata, variable, rl,
 
 
 @pytest.mark.parametrize("variable,expected_start,expected_end,rl,issue,run", [
-    ("net_load", "20190404T0000Z", "20190405T0000Z", "1d",
+    ("net_load", "20190404T0000Z", "20190405T0000Z", "1D",
      '20190410T1600-07:00', '20190410T1550-07:00'),
     ("net_load", "20190410T2150Z", "20190410T2250Z", "12h",
      '20190410T1600-07:00', '20190410T1550-07:00'),
-    ("ghi", "20190404T0000Z", "20190405T0000Z", "1d",
+    ("ghi", "20190404T0000Z", "20190405T0000Z", "1D",
      '20190405T1600-07:00', '20190405T1550-07:00'),
-    ("ghi", "20190404T0000Z", "20190405T0000Z", "1d",
+    ("ghi", "20190404T0000Z", "20190405T0000Z", "1D",
      '20190405T1600-07:00', '20190405T1750-05:00'),
     ("ghi", "20190405T1450-07:00", "20190405T1550-07:00", "8h",
      '20190405T1600-07:00', '20190405T1550-07:00'),
@@ -519,9 +519,9 @@ def test_get_data_start_end_time_weekahead_not_midnight(site_metadata):
     forecast = default_forecast(
         site_metadata, variable=variable,
         issue_time_of_day=dt.time(hour=12),
-        lead_time_to_start=pd.Timedelta('1d'),
+        lead_time_to_start=pd.Timedelta('1D'),
         interval_length=pd.Timedelta('1h'),
-        run_length=pd.Timedelta('1d'),
+        run_length=pd.Timedelta('1D'),
         interval_label='beginning')
     data_start, data_end = utils.get_data_start_end(
         observation, forecast, run_time, issue_time)
