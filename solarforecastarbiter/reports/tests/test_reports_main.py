@@ -86,9 +86,8 @@ def test_get_data_for_report(mock_data, report_objects, mocker):
 def _test_event_data(event_report_objects):
     report, observation, forecast_0, forecast_1 = event_report_objects
 
-    tz = "US/Pacific"
-    index = pd.date_range(start="20200401T0000", end="20200404T2359",
-                          freq="1h", tz=tz)
+    index = pd.date_range(start=report.report_parameters.start,
+                          end=report.report_parameters.end, freq="1h")
     obs_series = pd.DataFrame(data={
         "value": np.random.randint(0, 2, len(index), dtype=bool),
         "quality_flag": 2
@@ -98,9 +97,10 @@ def _test_event_data(event_report_objects):
         index=index, data=np.random.randint(0, 2, len(index), dtype=bool)
     )
 
+    # leading and interior gaps for the report to fill
     fx1_series = pd.Series(
         index=index, data=np.random.randint(0, 2, len(index), dtype=bool)
-    )
+    ).drop(index[[0, 1, 30, 31, 32]])
 
     data = {
         observation.observation_id: obs_series,
@@ -239,6 +239,12 @@ def test_create_raw_report_from_data_event(mocker, event_report_objects,
     raw = main.create_raw_report_from_data(report, data)
     assert isinstance(raw, datamodel.RawReport)
     assert len(raw.plots.figures) > 0
+    failed = [m.message for m in raw.messages if 'Failed' in m.message]
+    assert failed == []
+    assert {m.name for m in raw.metrics} == {
+        fxobs.forecast.name for fxobs in report.report_parameters.object_pairs}
+    for metric in raw.metrics:
+        assert len(metric.values) > 0
 
 
 def test_capture_report_failure(mocker):

@@ -1404,9 +1404,16 @@ def test__resample_event_obs(single_site, single_event_forecast_text,
     [True, True, False],
     [1, 1, 0],
     [1.0, 1.0, 0.0],
+    # booleans after missing values are filled
+    np.array([True, False, True], dtype=object),
+    np.array([0, True, False], dtype=object),
     pytest.param([0, 1, 2],
                  marks=pytest.mark.xfail(strict=True, type=TypeError)),
     pytest.param([0.0, 1.0, 2.0],
+                 marks=pytest.mark.xfail(strict=True, type=TypeError)),
+    pytest.param(np.array([True, None, False], dtype=object),
+                 marks=pytest.mark.xfail(strict=True, type=TypeError)),
+    pytest.param(np.array([True, 2, False], dtype=object),
                  marks=pytest.mark.xfail(strict=True, type=TypeError)),
 ])
 def test__validate_event_dtype(data):
@@ -1525,6 +1532,25 @@ def test_apply_fill_no_values(method, exp, exp_count, single_forecast):
                                              start=start-freq, end=end)
     pd.testing.assert_series_equal(result, exp)
     assert count == exp_count
+
+
+@pytest.mark.parametrize("method,exp", [
+    ('forward', [False, True, True, True, False, True]),
+    ('0', [False, True, True, False, False, True]),
+    ('1', [True, True, True, True, False, True]),
+])
+def test_apply_fill_event(method, exp, single_event_forecast):
+    # boolean event data with a leading and an interior gap
+    freq = pd.Timedelta('1h')
+    forecast = single_event_forecast.replace(interval_length=freq)
+    index = pd.date_range(start='2020-01-01T00:00', periods=6, freq=freq,
+                          name='timestamp')
+    data = pd.Series([True, True, False, True], index=index[[1, 2, 4, 5]])
+    filled, count = preprocessing.apply_fill(data, forecast, method,
+                                             start=index[0], end=index[-1])
+    result = preprocessing._validate_event_dtype(filled)
+    pd.testing.assert_series_equal(result, pd.Series(exp, index=index))
+    assert count == 2
 
 
 def test_apply_fill_unsupported(single_forecast):
