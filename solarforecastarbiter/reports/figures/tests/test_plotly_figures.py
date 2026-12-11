@@ -500,6 +500,19 @@ def test_timeseries_plots_missing_obs_data(
     assert scat_plot is None
 
 
+@pytest.mark.parametrize('interval,expected', [
+    (np.timedelta64(1, 'm'), '1m'),
+    (np.timedelta64(90, 'm'), '90m'),
+    (np.timedelta64(60, 'm'), '1h'),
+    (np.timedelta64(1, 'D'), '24h'),
+    # units pandas stores timedeltas in
+    (pd.Timedelta('15min').to_numpy().astype('timedelta64[ns]'), '15m'),
+    (pd.Timedelta('2h').to_numpy().astype('timedelta64[us]'), '2h'),
+])
+def test_formatted_interval(interval, expected):
+    assert figures.formatted_interval(interval) == expected
+
+
 def format_obs(fxobs):
     # helper for testing observation names exist
     if hasattr(fxobs.original, 'observation'):
