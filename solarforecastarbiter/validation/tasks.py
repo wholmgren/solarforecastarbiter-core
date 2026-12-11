@@ -750,10 +750,8 @@ def _find_unvalidated_time_ranges(session, observation, min_start, max_end):
         return first, last
 
     prev = 0
-    # find the difference between each date, as integer days
-    # subtract one to then use nonzero to find those
-    # dates that are not continuous
-    breaks = np.diff(sorted_dates).astype('timedelta64[D]') - 1
+    # find the dates that don't follow the previous date
+    breaks = np.diff(sorted_dates) != np.timedelta64(1, 'D')
     discontinuities = np.nonzero(breaks)[0]
 
     for ind in discontinuities:

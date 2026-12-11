@@ -388,7 +388,7 @@ def formatted_interval(interval):
 
     Parameters
     ----------
-    minutes: np.timedelta64
+    interval : np.timedelta64
 
     Returns
     -------
@@ -396,7 +396,7 @@ def formatted_interval(interval):
         The interval as a string, displayed in the largest units possible
         without mixing units(up to days)
     """
-    if (interval % np.timedelta64(1, 'h') == 0):
+    if interval % np.timedelta64(1, 'h') == np.timedelta64(0, 'h'):
         return f'{np.timedelta64(interval, "h").astype(int)}h'
     else:
         return f'{np.timedelta64(interval, "m").astype(int)}m'
